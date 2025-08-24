@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>✨ Cute Grade Breakdown ✨</title>
+  <style>
+    body {
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      background: linear-gradient(135deg, #a1c4fd, #c2e9fb);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      background: white;
+      padding: 25px;
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      max-width: 800px;
+      width: 100%;
+    }
+    h1 {
+      text-align: center;
+      color: #5c7cfa;
+      font-size: 30px;
+      margin-bottom: 20px;
+    }
+    label {
+      font-weight: bold;
+      display: block;
+      margin: 10px 0 5px;
+      color: #444;
+    }
+    input {
+      width: 100%;
+      padding: 8px;
+      border: 2px solid #a1c4fd;
+      border-radius: 12px;
+      margin-bottom: 15px;
+      font-size: 16px;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #5c7cfa;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 18px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover {
+      background: #3d5af1;
+    }
+    .result {
+      margin-top: 20px;
+      padding: 20px;
+      background: #f5f9ff;
+      border-radius: 15px;
+      font-size: 16px;
+      color: #333;
+    }
+    .section {
+      margin-bottom: 15px;
+      padding: 10px;
+      border: 1px solid #d0e0ff;
+      border-radius: 10px;
+      background: #ffffff;
+    }
+    .highlight {
+      font-weight: bold;
+      color: #5c7cfa;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📊 Cute Grade Calculator 💖</h1>
+    
+    <form id="gradeForm">
+      <!-- Absences -->
+      <label>Prelim Absences:</label>
+      <input type="number" id="prelim_abs" min="0" >
+
+      <label>Midterm Absences:</label>
+      <input type="number" id="midterm_abs" min="0" >
+
+      <label>Finals Absences:</label>
+      <input type="number" id="finals_abs" min="0" >
+
+      <!-- Prelim -->
+      <label>Prelim Exam:</label>
+      <input type="number" id="prelim_exam" min="0" max="100" >
+      <label>Prelim Quizzes:</label>
+      <input type="number" id="prelim_quiz" min="0" max="100" >
+      <label>Prelim Requirements:</label>
+      <input type="number" id="prelim_req" min="0" max="100" >
+      <label>Prelim Recitations:</label>
+      <input type="number" id="prelim_rec" min="0" max="100" >
+
+      <!-- Midterm -->
+      <label>Midterm Exam:</label>
+      <input type="number" id="midterm_exam" min="0" max="100" >
+      <label>Midterm Quizzes:</label>
+      <input type="number" id="midterm_quiz" min="0" max="100" >
+      <label>Midterm Requirements:</label>
+      <input type="number" id="midterm_req" min="0" max="100" >
+      <label>Midterm Recitations:</label>
+      <input type="number" id="midterm_rec" min="0" max="100" >
+
+      <!-- Finals -->
+      <label>Finals Exam:</label>
+      <input type="number" id="finals_exam" min="0" max="100" >
+      <label>Finals Quizzes:</label>
+      <input type="number" id="finals_quiz" min="0" max="100" >
+      <label>Finals Requirements:</label>
+      <input type="number" id="finals_req" min="0" max="100" >
+      <label>Finals Recitations:</label>
+      <input type="number" id="finals_rec" min="0" max="100" >
+
+      <button type="button" onclick="calculate()">✨ Calculate ✨</button>
+    </form>
+
+    <div class="result" id="resultBox"></div>
+  </div>
+
+   <script>
+    function calculate() {
+      let prelim_abs = +document.getElementById("prelim_abs").value;
+      let midterm_abs = +document.getElementById("midterm_abs").value;
+      let finals_abs = +document.getElementById("finals_abs").value;
+
+      if (prelim_abs >= 4 || midterm_abs >= 4 || finals_abs >= 4) {
+        document.getElementById("resultBox").innerHTML =
+          "<div class='section'><span class='highlight'>❌ FAILED due to excessive absences ❌</span></div>";
+        return;
+      }
+
+      function calcGrade(exam, quiz, req, rec, abs) {
+        let attendance = Math.max(0, 100 - (abs * 10));
+        let classStanding = (0.40 * quiz) + (0.30 * req) + (0.30 * rec);
+        let grade = (0.60 * exam) + (0.10 * attendance) + (0.30 * classStanding);
+        return {attendance, classStanding, exam, grade};
+      }
+
+      let prelim = calcGrade(
+        +document.getElementById("prelim_exam").value,
+        +document.getElementById("prelim_quiz").value,
+        +document.getElementById("prelim_req").value,
+        +document.getElementById("prelim_rec").value,
+        prelim_abs
+      );
+
+      let midterm = calcGrade(
+        +document.getElementById("midterm_exam").value,
+        +document.getElementById("midterm_quiz").value,
+        +document.getElementById("midterm_req").value,
+        +document.getElementById("midterm_rec").value,
+        midterm_abs
+      );
+
+      let finals = calcGrade(
+        +document.getElementById("finals_exam").value,
+        +document.getElementById("finals_quiz").value,
+        +document.getElementById("finals_req").value,
+        +document.getElementById("finals_rec").value,
+        finals_abs
+      );
+
+      let overall = (prelim.grade + midterm.grade + finals.grade) / 3;
+
+      let message = "";
+      if (overall >= 90) {
+        message = `🎉 CONGRATULATIONS! You are a DEAN'S LISTER with an overall grade of ${overall.toFixed(2)}! 🌸✨`;
+      } else if (overall >= 75) {
+        message = `✅ GOOD JOB! You PASSED with an overall grade of ${overall.toFixed(2)} 💕`;
+      } else {
+        message = `😢 Sorry, you didn't pass. Your overall grade is ${overall.toFixed(2)}. Do your best next time! 🌻`;
+      }
+
+      document.getElementById("resultBox").innerHTML = `
+        <div class="section"><h3>📘 Prelim</h3>
+          Attendance: ${prelim.attendance.toFixed(2)}<br>
+          Class Standing: ${prelim.classStanding.toFixed(2)}<br>
+          Exam: ${prelim.exam.toFixed(2)}<br>
+          <span class="highlight">Final Prelim Grade: ${prelim.grade.toFixed(2)}</span>
+        </div>
+        <div class="section"><h3>📗 Midterm</h3>
+          Attendance: ${midterm.attendance.toFixed(2)}<br>
+          Class Standing: ${midterm.classStanding.toFixed(2)}<br>
+          Exam: ${midterm.exam.toFixed(2)}<br>
+          <span class="highlight">Final Midterm Grade: ${midterm.grade.toFixed(2)}</span>
+        </div>
+        <div class="section"><h3>📕 Finals</h3>
+          Attendance: ${finals.attendance.toFixed(2)}<br>
+          Class Standing: ${finals.classStanding.toFixed(2)}<br>
+          Exam: ${finals.exam.toFixed(2)}<br>
+          <span class="highlight">Final Finals Grade: ${finals.grade.toFixed(2)}</span>
+        </div>
+        <div class="section"><h3>🌟 Overall Result</h3>
+          <span class="highlight">${message}</span>
+        </div>
+      `;
+    }   
+  </script>
+</body>
+</html>
